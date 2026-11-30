@@ -2108,3 +2108,11 @@ footer hr {
     font-weight: bold;
 }
 
+/* Permite scroll en .modal-body cuando <form> envuelve .modal-body y .modal-footer */
+.modal-dialog-scrollable .modal-content > form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
