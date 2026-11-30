@@ -983,8 +983,8 @@ app.post('/api/orders', async (req, res) => {
           descripcion: cupon.description
         };
         total = Math.max(0, Math.round((subtotalOrden - cupon.amount) * 100) / 100);
-        cupon.status = 'used';
-        cupon.usedAt = new Date();
+        cupon.status = 'redeemed';
+        cupon.redeemedAt = new Date();
         cupon.reservationId = undefined;
         cupon.reservedUntil = undefined;
         await cupon.save();
