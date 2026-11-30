@@ -10,6 +10,7 @@ const authRoutes = require('./routes/authRoutes');
 const User = require('./models/user');
 const Order = require('./models/order');
 const Review = require('./models/review');
+const Coupon = require('./models/coupon');
 const { productosIniciales } = require('./scripts/seedProducts');
 
 const app = express();
@@ -1049,6 +1050,161 @@ app.get('/api/sensor/dht22', verificarAdmin, async (req, res) => {
   } catch (error) {
     console.error('Error al obtener lecturas DHT22:', error.message);
     res.status(500).json({ message: 'Error al obtener lecturas del sensor' });
+  }
+});
+
+// ==================== RUTAS DE CUPONES (ADMIN Y CLIENTE) ====================
+app.get('/api/admin/users', verificarAdmin, async (req, res) => {
+  try {
+    const adminEmail = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    const users = await User.find({})
+      .select('_id name email role rol isAdmin')
+      .sort({ name: 1, email: 1 })
+      .lean();
+    const customers = users.filter(user =>
+      user.isAdmin !== true &&
+      user.role !== 'admin' &&
+      user.rol !== 'admin' &&
+      String(user.email || '').trim().toLowerCase() !== adminEmail
+    );
+    res.json({
+      users: customers.map(({ _id, name, email }) => ({ _id, name, email }))
+    });
+  } catch (error) {
+    console.error('Error al listar usuarios para cupones:', error.message);
+    res.status(500).json({ message: 'No se pudieron obtener los usuarios' });
+  }
+});
+
+app.post('/api/admin/users/:userId/coupons', verificarAdmin, async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const amount = Math.round(Number(req.body.amount) * 100) / 100;
+    const description = String(req.body.description || '').trim();
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
+      return res.status(400).json({ message: 'El usuario seleccionado no es válido' });
+    }
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000) {
+      return res.status(400).json({ message: 'El importe del cupón debe ser mayor a cero y no exceder $1,000,000' });
+    }
+    if (!description || description.length > 300) {
+      return res.status(400).json({ message: 'La descripción es obligatoria y debe tener hasta 300 caracteres' });
+    }
+
+    const user = await User.findById(userId).select('_id name email role rol isAdmin');
+    if (!user || user.isAdmin === true || user.role === 'admin' || user.rol === 'admin') {
+      return res.status(404).json({ message: 'No se encontró una cuenta de cliente válida' });
+    }
+    const adminEmail = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    if (String(user.email || '').trim().toLowerCase() === adminEmail) {
+      return res.status(404).json({ message: 'No se encontró una cuenta de cliente válida' });
+    }
+
+    const coupon = await Coupon.create({
+      userId: user._id,
+      amount,
+      description,
+      createdBy: req.adminUser._id
+    });
+    res.status(201).json({
+      coupon: {
+        _id: coupon._id,
+        amount: coupon.amount,
+        description: coupon.description,
+        status: coupon.status,
+        createdAt: coupon.createdAt
+      }
+    });
+  } catch (error) {
+    console.error('Error al asignar cupón:', error.message);
+    res.status(500).json({ message: 'No se pudo asignar el cupón' });
+  }
+});
+
+app.get('/api/coupons', async (req, res) => {
+  try {
+    const userId = obtenerIdUsuario(req, res);
+    if (!userId) return;
+    const now = new Date();
+    await Coupon.updateMany({
+      userId,
+      status: 'reserved',
+      reservedUntil: { $lte: now }
+    }, {
+      $set: { status: 'available' },
+      $unset: { reservationId: 1, reservedUntil: 1 }
+    });
+    const coupons = await Coupon.find({
+      userId,
+      status: { $in: ['available', 'reserved'] }
+    }).sort({ createdAt: -1 }).select('_id amount description status createdAt').lean();
+    res.json({ coupons });
+  } catch (error) {
+    console.error('Error al obtener cupones:', error.message);
+    res.status(500).json({ message: 'No se pudieron obtener los cupones' });
+  }
+});
+
+app.post('/api/coupons/:couponId/release', async (req, res) => {
+  try {
+    const userId = obtenerIdUsuario(req, res);
+    if (!userId) return;
+    const { couponId } = req.params;
+    const provider = String(req.body.provider || '');
+    const paymentId = String(req.body.paymentId || '').trim();
+    if (!mongoose.Types.ObjectId.isValid(couponId) || !paymentId) {
+      return res.status(400).json({ message: 'El cupón o pago no son válidos' });
+    }
+    const coupon = await Coupon.findOne({ _id: couponId, userId, status: 'reserved' });
+    if (!coupon) return res.status(409).json({ message: 'El cupón ya no tiene una reserva activa' });
+
+    if (provider === 'stripe') {
+      if (!process.env.STRIPE_SECRET_KEY) {
+        return res.status(503).json({ message: 'Stripe no está configurado en el servidor' });
+      }
+      const session = await proveedorRequest(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(paymentId)}`, {
+        headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}` }
+      });
+      if (String(session.metadata?.userId || '') !== String(userId)
+        || String(session.metadata?.couponId || '') !== String(couponId)
+        || String(session.metadata?.couponReservationId || '') !== String(coupon.reservationId || '')) {
+        return res.status(403).json({ message: 'La sesión de Stripe no corresponde a este cupón' });
+      }
+      if (session.payment_status === 'paid' || session.status === 'complete') {
+        return res.status(409).json({ message: 'El pago ya fue completado' });
+      }
+    } else if (provider === 'paypal') {
+      if (!process.env.PAYPAL_CLIENT_ID || !process.env.PAYPAL_CLIENT_SECRET) {
+        return res.status(503).json({ message: 'PayPal no está configurado en el servidor' });
+      }
+      const apiBase = (process.env.PAYPAL_API_BASE_URL || 'https://api-m.sandbox.paypal.com').replace(/\/$/, '');
+      const basic = Buffer.from(`${process.env.PAYPAL_CLIENT_ID}:${process.env.PAYPAL_CLIENT_SECRET}`).toString('base64');
+      const token = await proveedorRequest(`${apiBase}/v1/oauth2/token`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Basic ${basic}`,
+          'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: 'grant_type=client_credentials'
+      });
+      const details = await proveedorRequest(`${apiBase}/v2/checkout/orders/${encodeURIComponent(paymentId)}`, {
+        headers: { Authorization: `Bearer ${token.access_token}` }
+      });
+      if (String(details.purchase_units?.[0]?.custom_id || '') !== String(userId) || details.status === 'COMPLETED') {
+        return res.status(409).json({ message: 'La orden de PayPal ya fue completada o no pertenece a esta cuenta' });
+      }
+    } else {
+      return res.status(400).json({ message: 'Proveedor de pago no válido' });
+    }
+
+    coupon.status = 'available';
+    coupon.reservationId = undefined;
+    coupon.reservedUntil = undefined;
+    await coupon.save();
+    res.json({ message: 'Cupón liberado' });
+  } catch (error) {
+    console.error('Error al liberar cupón:', error.message);
+    res.status(error.status || 500).json({ message: error.message || 'No se pudo liberar el cupón' });
   }
 });
 
