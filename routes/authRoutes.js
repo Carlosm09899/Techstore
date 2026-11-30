@@ -3,7 +3,7 @@ const bcrypt = require('bcrypt');
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const User = require('../models/user');
-const { sendVerificationEmail } = require('../utils/sedEmails');
+const { sendVerificationEmail, sendPasswordResetEmail } = require('../utils/sedEmails');
 
 const router = express.Router();
 
@@ -32,6 +32,16 @@ function obtenerUsuarioAutenticado(req, res) {
   }
 }
 
+function tienePasswordValida(password) {
+  return password.length >= 8
+    && /[A-Za-z]/.test(password)
+    && /\d/.test(password)
+    && /[\W_]/.test(password);
+}
+
+const mensajePasswordInvalida = 'La contraseña debe tener 8 caracteres, una letra, un número y un carácter especial';
+const mensajeSolicitudRestablecimiento = 'Si el correo está registrado, recibirás instrucciones para restablecer tu contraseña.';
+
 // REGISTRO
 router.post('/register', async (req, res) => {
   try {
@@ -45,8 +55,8 @@ router.post('/register', async (req, res) => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res.status(400).json({ message: 'El correo electrónico no es válido' });
     }
-    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password) || !/[\W_]/.test(password)) {
-      return res.status(400).json({ message: 'La contraseña debe tener 8 caracteres, una letra, un número y un carácter especial' });
+    if (!tienePasswordValida(password)) {
+      return res.status(400).json({ message: mensajePasswordInvalida });
     }
 
     const existingUser = await User.findOne({ email });
@@ -116,6 +126,106 @@ router.get('/verify-email/:token', async (req, res) => {
   } catch (error) {
     console.error('Error al verificar el correo:', error.message);
     res.status(500).send('<h1>Error al verificar el correo</h1><p>Inténtalo de nuevo más tarde.</p>');
+  }
+});
+
+router.post('/forgot-password', async (req, res) => {
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ message: 'El correo electrónico no es válido' });
+    }
+
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.json({ message: mensajeSolicitudRestablecimiento });
+    }
+
+    const ahora = Date.now();
+    const ultimoPedido = user.passwordResetRequestedAt?.getTime();
+    if (ultimoPedido && ahora - ultimoPedido < 60 * 1000) {
+      return res.json({ message: mensajeSolicitudRestablecimiento });
+    }
+
+    const token = crypto.randomBytes(32).toString('hex');
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+    user.passwordResetTokenHash = tokenHash;
+    user.passwordResetTokenExpires = new Date(ahora + 30 * 60 * 1000);
+    user.passwordResetRequestedAt = new Date(ahora);
+    await user.save();
+
+    try {
+      await sendPasswordResetEmail({
+        email,
+        name: user.name,
+        token,
+        baseUrl: `${req.protocol}://${req.get('host')}`
+      });
+    } catch (error) {
+      console.error('No se pudo enviar el correo de restablecimiento:', error.message);
+      try {
+        await User.updateOne(
+          { _id: user._id, passwordResetTokenHash: tokenHash },
+          { $unset: { passwordResetTokenHash: 1, passwordResetTokenExpires: 1, passwordResetRequestedAt: 1 } }
+        );
+      } catch (cleanupError) {
+        console.error('No se pudo invalidar el token de restablecimiento:', cleanupError.message);
+      }
+    }
+
+    return res.json({ message: mensajeSolicitudRestablecimiento });
+  } catch (error) {
+    console.error('Error al solicitar el restablecimiento de contraseña:', error.message);
+    return res.status(500).json({ message: 'No se pudo procesar la solicitud. Inténtalo de nuevo más tarde.' });
+  }
+});
+
+router.post('/reset-password', async (req, res) => {
+  try {
+    const token = String(req.body.token || '').trim();
+    const password = String(req.body.password || '');
+    if (!/^[a-f0-9]{64}$/i.test(token)) {
+      return res.status(400).json({ message: 'El enlace de restablecimiento no es válido o ya venció' });
+    }
+    if (!tienePasswordValida(password)) {
+      return res.status(400).json({ message: mensajePasswordInvalida });
+    }
+
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+    const user = await User.findOne({
+      passwordResetTokenHash: tokenHash,
+      passwordResetTokenExpires: { $gt: new Date() }
+    });
+    if (!user) {
+      return res.status(400).json({ message: 'El enlace de restablecimiento no es válido o ya venció' });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const updatedUser = await User.findOneAndUpdate(
+      {
+        _id: user._id,
+        passwordResetTokenHash: tokenHash,
+        passwordResetTokenExpires: { $gt: new Date() }
+      },
+      {
+        $set: { password: hashedPassword },
+        $unset: {
+          passwordResetTokenHash: 1,
+          passwordResetTokenExpires: 1,
+          passwordResetRequestedAt: 1
+        }
+      },
+      { new: true, runValidators: true }
+    );
+
+    if (!updatedUser) {
+      return res.status(400).json({ message: 'El enlace de restablecimiento no es válido o ya venció' });
+    }
+
+    return res.json({ message: 'Contraseña restablecida. Ya puedes iniciar sesión.' });
+  } catch (error) {
+    console.error('Error al restablecer la contraseña:', error.message);
+    return res.status(500).json({ message: 'No se pudo restablecer la contraseña. Inténtalo de nuevo más tarde.' });
   }
 });
 

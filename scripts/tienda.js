@@ -2162,6 +2162,54 @@ document.getElementById('formRegistro').addEventListener('submit', async (e) => 
 });
 
 // 3. Manejo del Inicio de Sesión
+const btnOlvideContrasena = document.getElementById('btnOlvideContrasena');
+const formSolicitarRestablecimiento = document.getElementById('formSolicitarRestablecimiento');
+const msgSolicitudRestablecimiento = document.getElementById('msgSolicitudRestablecimiento');
+
+btnOlvideContrasena.addEventListener('click', () => {
+    document.getElementById('formLogin').classList.add('d-none');
+    btnOlvideContrasena.classList.add('d-none');
+    formSolicitarRestablecimiento.classList.remove('d-none');
+    document.getElementById('correoRestablecimiento').value = document.getElementById('loginEmail').value.trim();
+    document.getElementById('msgLogin').textContent = '';
+});
+
+document.getElementById('btnVolverInicioSesion').addEventListener('click', () => {
+    formSolicitarRestablecimiento.classList.add('d-none');
+    btnOlvideContrasena.classList.remove('d-none');
+    document.getElementById('formLogin').classList.remove('d-none');
+    msgSolicitudRestablecimiento.textContent = '';
+    document.getElementById('msgLogin').textContent = '';
+});
+
+formSolicitarRestablecimiento.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('correoRestablecimiento').value.trim();
+    const boton = formSolicitarRestablecimiento.querySelector('button[type="submit"]');
+
+    msgSolicitudRestablecimiento.textContent = 'Procesando solicitud...';
+    msgSolicitudRestablecimiento.className = 'mt-3 small text-center text-info fw-medium';
+    boton.disabled = true;
+
+    try {
+        const respuesta = await fetch('/api/auth/forgot-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email })
+        });
+        const data = await respuesta.json();
+        msgSolicitudRestablecimiento.textContent = data.message;
+        msgSolicitudRestablecimiento.className = respuesta.ok
+            ? 'mt-3 small text-center text-success fw-medium'
+            : 'mt-3 small text-center text-danger fw-medium';
+    } catch (error) {
+        msgSolicitudRestablecimiento.textContent = 'No se pudo procesar la solicitud. Inténtalo de nuevo más tarde.';
+        msgSolicitudRestablecimiento.className = 'mt-3 small text-center text-danger fw-medium';
+    } finally {
+        boton.disabled = false;
+    }
+});
+
 document.getElementById('formLogin').addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = document.getElementById('loginEmail').value;

@@ -51,6 +51,9 @@ const userSchema = new mongoose.Schema({
   isVerified: { type: Boolean, default: false },
   verificationToken: { type: String },
   verificationTokenExpires: { type: Date },
+  passwordResetTokenHash: { type: String },
+  passwordResetTokenExpires: { type: Date },
+  passwordResetRequestedAt: { type: Date },
   equipos: { type: [equipoSchema], default: [] },
   direcciones: { type: [direccionSchema], default: [] },
   carrito: { type: [cartItemSchema], default: [] }

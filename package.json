@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "seed:products": "node scripts/seedProducts.js",
-    "test": "node --check server.js && node --check routes/authRoutes.js && node --check scripts/tienda.js && node --check scripts/mapa.js"
+    "test": "node --check server.js && node --check routes/authRoutes.js && node --check scripts/tienda.js && node --check scripts/mapa.js && node --check scripts/restablecer-contrasena.js && node --test tests/passwordReset.test.js"
   },
   "keywords": [],
   "author": "",
