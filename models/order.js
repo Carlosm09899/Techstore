@@ -14,6 +14,12 @@ const orderItemSchema = new mongoose.Schema({
 const orderSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
   items: { type: [orderItemSchema], required: true, minlength: 1 },
+  subtotal: { type: Number, min: 0 },
+  descuento: {
+    cuponId: { type: mongoose.Schema.Types.ObjectId, ref: 'Coupon', default: null },
+    cantidad: { type: Number, default: 0, min: 0 },
+    descripcion: { type: String, default: '' }
+  },
   total: { type: Number, required: true, min: 0 },
   envio: {
     nombre: { type: String, required: true, trim: true, maxlength: 120 },
