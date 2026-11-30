@@ -28,6 +28,7 @@ const productosIniciales = [
   // --- MEMORIAS RAM & COMPONENTES PC ---
   {
     nombre: 'Memoria RAM DDR4 8GB 3200MHz',
+    imagen_url: 'https://res.cloudinary.com/suykehnv/image/upload/v1796000397/Memoria_RAM_DDR4_8GB_3200MHz.jpg',
     categoria: 'Componentes PC',
     precio: 399,
     descripcion_corta: 'Módulo DDR4 de 8 GB para equipos compatibles con alta estabilidad.',
@@ -37,6 +38,7 @@ const productosIniciales = [
   },
   {
     nombre: 'Memoria RAM DDR4 16GB 3200MHz',
+    imagen_url: 'https://res.cloudinary.com/suykehnv/image/upload/v1796000398/Memoria_RAM_DDR4_16GB_3200MHz.png',
     categoria: 'Componentes PC',
     precio: 699,
     descripcion_corta: 'Módulo DDR4 de 16 GB ideal para multitarea fluida y diseño digital.',
@@ -45,7 +47,23 @@ const productosIniciales = [
     compatibilidad: { tipoComponente: 'RAM', ramTipos: ['DDR4'] }
   },
   {
+    nombre: 'Memoria RAM Corsair 16GB DDR4',
+    imagen_url: 'https://res.cloudinary.com/suykehnv/image/upload/v1796000398/Memoria_RAM_DDR5_32GB_5600MHz_Corsair_Vengeance.jpg',
+    categoria: 'Componentes PC',
+    precio: 950,
+    descripcion_corta: 'Potencia para multitarea. Módulo validado 100% libre de riesgo para placas base compatibles.',
+    tipo_producto: 'Físico',
+    compatibilidad: {
+      tipoComponente: 'RAM',
+      ramTipos: ['DDR4'],
+      almacenamientoTipos: [],
+      capacidadMinimaGB: 16,
+      capacidadMaximaGB: 16
+    }
+  },
+  {
     nombre: 'Memoria RAM DDR4 32GB (2x16GB) Kingston Fury 3200MHz',
+    imagen_url: 'https://res.cloudinary.com/suykehnv/image/upload/v1796000398/Memoria_RAM_DDR4_32GB_2x16GB_Kingston_Fury_3200MHz.jpg',
     categoria: 'Componentes PC',
     precio: 1349,
     descripcion_corta: 'Kit Dual Channel de 32 GB optimizado para gaming competitivo y edición pesada.',
@@ -55,6 +73,7 @@ const productosIniciales = [
   },
   {
     nombre: 'Memoria RAM DDR5 16GB 5200MHz',
+    imagen_url: 'https://res.cloudinary.com/suykehnv/image/upload/v1796000398/Memoria_RAM_DDR5_16GB_5200MHz.png',
     categoria: 'Componentes PC',
     precio: 999,
     descripcion_corta: 'Módulo DDR5 de 16 GB para plataformas Intel Core 13/14va gen y AMD AM5.',
@@ -64,6 +83,7 @@ const productosIniciales = [
   },
   {
     nombre: 'Memoria RAM DDR5 32GB 5600MHz Corsair Vengeance',
+    imagen_url: 'https://res.cloudinary.com/suykehnv/image/upload/v1796000398/Memoria_RAM_DDR5_32GB_5600MHz_Corsair_Vengeance.jpg',
     categoria: 'Componentes PC',
     precio: 1899,
     descripcion_corta: 'Módulo DDR5 de 32 GB de altísima frecuencia con disipador de aluminio negro anodizado.',
@@ -73,6 +93,7 @@ const productosIniciales = [
   },
   {
     nombre: 'Fuente de Poder 650W 80 Plus Bronze Certificada',
+    imagen_url: 'https://res.cloudinary.com/suykehnv/image/upload/v1796000398/Fuente_de_Poder_650W_80_Plus_Bronze_Certificada.jpg',
     categoria: 'Componentes PC',
     precio: 1249,
     descripcion_corta: 'Fuente de 650W con certificación 80 Plus Bronze, ventilador silencioso y cables mallados.',
@@ -80,10 +101,20 @@ const productosIniciales = [
     detalles_tecnicos: { potencia: '650 Watts', certificacion: '80 Plus Bronze', protecciones: 'OVP, UVP, SCP, OPP' },
     compatibilidad: { tipoComponente: 'OTRO' }
   },
+  {
+    nombre: 'Fuente de Poder 500W 80+ Bronze',
+    imagen_url: 'https://res.cloudinary.com/suykehnv/image/upload/v1796000397/Fuente_de_Poder_500W_80_Bronze.jpg',
+    categoria: 'Componentes PC',
+    precio: 1150,
+    descripcion_corta: 'Energía estable y segura para tu equipo. Incluye cables, cinchos organizadores y manual de conexión.',
+    tipo_producto: 'Físico',
+    compatibilidad: { tipoComponente: 'OTRO', ramTipos: [], almacenamientoTipos: [] }
+  },
 
   // --- ALMACENAMIENTO (SSD / NVMe / HDD) ---
   {
     nombre: 'SSD NVMe M.2 500GB',
+    imagen_url: 'https://res.cloudinary.com/suykehnv/image/upload/v1796000399/SSD_NVMe_M.2_500GB.jpg',
     categoria: 'Almacenamiento',
     precio: 849,
     descripcion_corta: 'Almacenamiento NVMe ultrarrápido de 500 GB con lectura de hasta 2400 MB/s.',
@@ -93,6 +124,7 @@ const productosIniciales = [
   },
   {
     nombre: 'SSD NVMe M.2 1TB Kingston NV2 PCIe 4.0',
+    imagen_url: 'https://res.cloudinary.com/suykehnv/image/upload/v1796000399/SSD_NVMe_M.2_1TB_Kingston.webp',
     categoria: 'Almacenamiento',
     precio: 1399,
     descripcion_corta: 'SSD NVMe Gen 4x4 de 1 TB con velocidad de transferencia de hasta 3500 MB/s.',
@@ -101,7 +133,23 @@ const productosIniciales = [
     compatibilidad: { tipoComponente: 'ALMACENAMIENTO', almacenamientoTipos: ['NVMe M.2'], capacidadMinimaGB: 1000 }
   },
   {
+    nombre: 'SSD NVMe M.2 1TB Kingston',
+    imagen_url: 'https://res.cloudinary.com/suykehnv/image/upload/v1796000399/SSD_NVMe_M.2_1TB_Kingston.webp',
+    categoria: 'Almacenamiento',
+    precio: 1299,
+    descripcion_corta: 'Acelera tu PC al máximo. Fácil instalación, incluye tornillo y destornillador magnético.',
+    tipo_producto: 'Físico',
+    compatibilidad: {
+      tipoComponente: 'ALMACENAMIENTO',
+      ramTipos: [],
+      almacenamientoTipos: ['NVMe M.2'],
+      capacidadMinimaGB: 1000,
+      capacidadMaximaGB: 1000
+    }
+  },
+  {
     nombre: 'SSD SATA 2.5 480GB',
+    imagen_url: 'https://res.cloudinary.com/suykehnv/image/upload/v1796000399/SSD_SATA_2.5_480GB.jpg',
     categoria: 'Almacenamiento',
     precio: 699,
     descripcion_corta: 'SSD SATA de 480 GB para laptops y PC. Hasta 10 veces más rápido que un disco mecánico.',
@@ -111,6 +159,7 @@ const productosIniciales = [
   },
   {
     nombre: 'SSD SATA 2.5 1TB Crucial BX500',
+    imagen_url: 'https://res.cloudinary.com/suykehnv/image/upload/v1796000399/SSD_SATA_2.5_1TB_Crucial_BX500.webp',
     categoria: 'Almacenamiento',
     precio: 1199,
     descripcion_corta: 'SSD SATA 2.5" de 1 TB para almacenamiento rápido y arranque instantáneo del sistema operativo.',
@@ -120,6 +169,7 @@ const productosIniciales = [
   },
   {
     nombre: 'Disco duro SATA 2TB',
+    imagen_url: 'https://res.cloudinary.com/suykehnv/image/upload/v1796000397/Disco_duro_SATA_2TB.webp',
     categoria: 'Almacenamiento',
     precio: 1099,
     descripcion_corta: 'Disco duro mecánico SATA de 2 TB para almacenamiento masivo de archivos, fotos y juegos.',
@@ -131,6 +181,7 @@ const productosIniciales = [
   // --- REPUESTOS LAPTOPS ---
   {
     nombre: 'Batería universal para laptop',
+    imagen_url: 'https://res.cloudinary.com/suykehnv/image/upload/v1796000399/Bater%C3%ADa_de_Repuesto_HP_Pavilion.jpg',
     categoria: 'Repuestos Laptops',
     precio: 899,
     descripcion_corta: 'Batería de reemplazo de ion de litio certificada para modelos portátiles compatibles.',
@@ -139,7 +190,17 @@ const productosIniciales = [
     compatibilidad: { tipoComponente: 'REPUESTO_LAPTOP' }
   },
   {
+    nombre: 'Batería de Repuesto HP Pavilion',
+    imagen_url: 'https://res.cloudinary.com/suykehnv/image/upload/v1796000399/Bater%C3%ADa_de_Repuesto_HP_Pavilion.jpg',
+    categoria: 'Repuestos Laptops',
+    precio: 850,
+    descripcion_corta: 'Batería de larga duración. Reemplazo exacto, espátula y desarmadores incluidos en la caja.',
+    tipo_producto: 'Físico',
+    compatibilidad: { tipoComponente: 'OTRO', ramTipos: [], almacenamientoTipos: [] }
+  },
+  {
     nombre: 'Cargador Universal Laptop 65W USB-C PD',
+    imagen_url: 'https://res.cloudinary.com/suykehnv/image/upload/v1796000399/Cargador_Universal_Laptop_65W_USB-C_PD.jpg',
     categoria: 'Repuestos Laptops',
     precio: 549,
     descripcion_corta: 'Adaptador de corriente universal con conector USB-C y carga rápida Power Delivery.',
@@ -149,6 +210,7 @@ const productosIniciales = [
   },
   {
     nombre: 'Pantalla LED 15.6" Slim FHD 30 Pines 1080p IPS',
+    imagen_url: 'https://res.cloudinary.com/suykehnv/image/upload/v1796000398/Pantalla_LED.webp',
     categoria: 'Repuestos Laptops',
     precio: 1499,
     descripcion_corta: 'Panel de reemplazo IPS de alta definición 1080p con conector eDP de 30 pines sin marcos.',
@@ -160,6 +222,7 @@ const productosIniciales = [
   // --- MANTENIMIENTO PC & HERRAMIENTAS ---
   {
     nombre: 'Kit de limpieza para PC y laptop',
+    imagen_url: 'https://res.cloudinary.com/suykehnv/image/upload/v1796000398/Kit_de_limpieza_para_PC_y_laptop.webp',
     categoria: 'Mantenimiento PC',
     precio: 249,
     descripcion_corta: 'Kit de mantenimiento preventivo con brocha anti-estática, aire manual y paño de microfibra.',
@@ -169,6 +232,7 @@ const productosIniciales = [
   },
   {
     nombre: 'Pasta Térmica Artic MX-4 4g de Alto Rendimiento',
+    imagen_url: 'https://res.cloudinary.com/suykehnv/image/upload/v1796000398/Pasta_T%C3%A9rmica_Artic_MX-4_4g_de_Alto_Rendimiento.webp',
     categoria: 'Mantenimiento PC',
     precio: 189,
     descripcion_corta: 'Compuesto térmico de micropartículas de carbono para disipación óptima en procesadores y GPU.',
@@ -177,7 +241,17 @@ const productosIniciales = [
     compatibilidad: { tipoComponente: 'OTRO' }
   },
   {
+    nombre: 'Pasta Térmica ARCTIC MX-6',
+    imagen_url: 'https://res.cloudinary.com/suykehnv/image/upload/v1796000398/Pasta_T%C3%A9rmica_ARCTIC_MX-6.webp',
+    categoria: 'Mantenimiento PC',
+    precio: 219,
+    descripcion_corta: 'Máxima conductividad térmica para CPU y GPU. Incluye espátula aplicadora y toallita limpiadora.',
+    tipo_producto: 'Físico',
+    compatibilidad: { tipoComponente: 'OTRO', ramTipos: [], almacenamientoTipos: [] }
+  },
+  {
     nombre: 'Juego de Destornilladores de Precisión 64 en 1 con Pinzas',
+    imagen_url: 'https://res.cloudinary.com/suykehnv/image/upload/v1796000398/Juego_de_Destornilladores_de_Precisi%C3%B3n_64_en_1_con_Pinzas.jpg',
     categoria: 'Mantenimiento PC',
     precio: 349,
     descripcion_corta: 'Set profesional con 64 puntas magnéticas para desarmar laptops, consolas, celulares y PC.',

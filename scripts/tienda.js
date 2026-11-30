@@ -1309,6 +1309,9 @@ function renderizarGridProductos() {
     productosFiltrados.forEach((producto) => {
         const compatibilidad = producto.compatibilidad || {};
         const metaIcono = obtenerIconoProducto(producto);
+        const imagenProducto = typeof producto.imagen_url === 'string'
+            ? producto.imagen_url.trim()
+            : '';
         const stockNum = Number(producto.stock);
         const tieneStock = Number.isFinite(stockNum) ? stockNum > 0 : true;
 
@@ -1321,8 +1324,10 @@ function renderizarGridProductos() {
                     </div>
 
                     <div class="apple-pedestal ${metaIcono.gradiente}">
-                        <i class="bi ${metaIcono.icono} display-3 apple-hardware-icon"></i>
-                        <span class="pedestal-caption">${metaIcono.subtitulo}</span>
+                        ${imagenProducto
+                            ? `<img src="${escaparHTML(imagenProducto)}" alt="${escaparHTML(producto.nombre)}" loading="lazy" decoding="async" style="width: 100%; height: 100%; padding: 14px; object-fit: contain;">`
+                            : `<i class="bi ${metaIcono.icono} display-3 apple-hardware-icon"></i>
+                               <span class="pedestal-caption">${metaIcono.subtitulo}</span>`}
                     </div>
 
                     <div class="shelf-card-body">
